@@ -25,9 +25,17 @@ How do released contamination indicators relate to continuum S/N, emission-line 
 
 An external audit; not a decontamination, extraction or redshift pipeline.
 
-## Key result
+## Key result — interpretation corrected 2027-01-02
 
-On real Euclid Q1 tile 102160061 (RGS grism, n=6000 objects), the released `spe_error_flag` contamination indicator is constant across the entire real catalogue (n_clean=6000, n_flagged=0) — the planned clean/flagged split is degenerate for this tile. This is reported as a genuine finding, not a code failure: the group-comparison, threshold-sensitivity and negative-control metrics are `NaN`/omitted in `results/summary.json`, with the exact reason recorded in `results/warnings.json` ("contamination split is degenerate (n_clean=6000, n_flagged=0)"). The synthetic injection-recovery gate passed independently — a strong injected Gaussian line is correctly recovered and detected above the S/N threshold, and the permuted-label negative control correctly rejects the null (p<0.05) for a real injected effect, confirming the pipeline itself works; it is the real catalogue's flag that turned out to carry no discriminating signal for this tile.
+**The previous contamination interpretation is withdrawn.** The official [Euclid Q1 SPE product description](https://euclid.esac.esa.int/dr/q1/dpdd/spedpd/dpcards/spe_spepfoutputcatalog.html) defines `SPE_ERROR_FLAG` as a processing-error flag, not a direct measurement of contamination. The [DR1 SPE product description](https://euclid.esac.esa.int/dr/dr1/dpdd/spedpd/dpcards/spe_spepfoutputcatalog.html) retains this interpretation and documents its error bits. A zero flag cannot establish an uncontaminated spectrum.
+
+The previous repository analysis reported that all 6,000 sampled objects on Q1 tile 102160061 had zero values for this flag. That is a historical report of a degenerate **processing-error** split, not a measurement of contamination prevalence or its scientific impact. The linked `results/summary.json` and `results/warnings.json` were not retrievable through the repository file interface during this review; the count was not independently reproduced. Earlier synthetic injection-recovery results, even if reproduced, cannot establish the scientific meaning of an archive field.
+
+### DR1-Foundation follow-up
+
+The official [DR1-Foundation release documentation](https://euclid.esac.esa.int/dr/dr1/expsup/) and [IRSA archive](https://irsa.ipac.caltech.edu/data/Euclid/docs/overview_dr1.html) identify a substantially larger public release from 12 November 2026. Before testing contamination, locate and verify the actual SIR/extraction-product contamination diagnostic and its units from the release-specific data product description. Inspect field completeness and distributions on a predeclared multi-tile sample; if no defensible diagnostic is accessible, stop rather than substitute a processing-error flag. Compare line recovery or independent redshift agreement conditional on source brightness, grism and field; keep the comparison exploratory until validated with matched spectra and independent redshifts.
+
+No new DR1 spectra were downloaded or analysed as part of this semantic correction. Existing dashboard labels and older reports may still reflect the withdrawn flag interpretation and must not be used as contamination evidence pending a pipeline-level correction.
 
 ## Reproducing this result
 
@@ -41,7 +49,7 @@ python scripts/run_analysis.py --demo
 python scripts/make_figures.py --demo
 ```
 
-The demo path above uses clearly-labelled synthetic data for a fast smoke test. The real-data result quoted above requires downloading the real archive products first (`python scripts/fetch_data.py --i-have-authorization`), then `python scripts/run_analysis.py` and `python scripts/make_figures.py` without `--demo`.
+The demo path above uses clearly-labelled synthetic data for a fast smoke test. Reproducing the historical processing-error flag count requires downloading the real archive products first (`python scripts/fetch_data.py --i-have-authorization`), then `python scripts/run_analysis.py` and `python scripts/make_figures.py` without `--demo`.
 
 For the web dashboard:
 
@@ -66,8 +74,8 @@ All real inputs require product IDs, retrieval times, checksums, source terms an
 
 ## Limitations
 
-- An external audit of a released contamination flag; not a decontamination, extraction or redshift pipeline.
-- On the one real tile analysed (102160061), the contamination flag used is degenerate (constant across all 6000 objects) — the group-comparison analysis this project was designed to run could not be exercised on real data as a result, and this is reported transparently rather than hidden or substituted with a different flag after the fact.
+- An external audit prototype; no validated contamination diagnostic has yet been established.
+- The historical single-tile result (102160061, reportedly 6,000 rows) concerns a processing-error flag; contamination inference is invalid. Independent reproduction is pending.
 - Final literature metadata was checked against primary sources; see `docs/LITERATURE_SEEDS.md` for any items still marked `VERIFICATION_PENDING`.
 
 ## Author
